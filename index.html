@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow - To-Do App</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- =========================
+         MAIN APP
+    ========================== -->
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span>✓</span>
+                TaskFlow
+            </div>
+
+            <p class="sidebar-title">TASKS</p>
+
+            <button class="filter-btn active" data-filter="all">
+                📋 All Tasks
+                <span id="all-count">0</span>
+            </button>
+
+            <button class="filter-btn" data-filter="pending">
+                ⏳ Pending
+                <span id="pending-count">0</span>
+            </button>
+
+            <button class="filter-btn" data-filter="completed">
+                ✅ Completed
+                <span id="completed-count">0</span>
+            </button>
+
+            <p class="sidebar-title">CATEGORIES</p>
+
+            <div class="category-item">
+                📚 Study
+            </div>
+
+            <div class="category-item">
+                💼 Work
+            </div>
+
+            <div class="category-item">
+                🏠 Personal
+            </div>
+
+            <div class="category-item">
+                🛒 Shopping
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            <!-- HEADER -->
+
+            <header class="top-header">
+
+                <div>
+                    <h1>My Tasks</h1>
+
+                    <p>
+                        Organize your day and stay productive.
+                    </p>
+                </div>
+
+                <button id="add-task-btn" class="add-task-btn">
+                    + Add Task
+                </button>
+
+            </header>
+
+
+            <!-- SEARCH -->
+
+            <div class="search-container">
+
+                <span>🔍</span>
+
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Search tasks..."
+                >
+
+            </div>
+
+
+            <!-- STATISTICS -->
+
+            <section class="stats-container">
+
+                <!-- TOTAL TASKS -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon blue">
+                        📋
+                    </div>
+
+                    <div>
+                        <p>Total Tasks</p>
+                        <h2 id="total-stat">0</h2>
+                    </div>
+
+                </div>
+
+
+                <!-- PENDING -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon orange">
+                        ⏳
+                    </div>
+
+                    <div>
+                        <p>Pending</p>
+                        <h2 id="pending-stat">0</h2>
+                    </div>
+
+                </div>
+
+
+                <!-- COMPLETED -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon green">
+                        ✅
+                    </div>
+
+                    <div>
+                        <p>Completed</p>
+                        <h2 id="completed-stat">0</h2>
+                    </div>
+
+                </div>
+
+
+                <!-- COMPLETION PERCENTAGE -->
+
+                <div class="stat-card completion-card">
+
+                    <div class="stat-icon purple">
+                        📊
+                    </div>
+
+                    <div class="completion-content">
+
+                        <p>Completion</p>
+
+                        <h2 id="completion-stat">
+                            0%
+                        </h2>
+
+                        <div class="progress-bar">
+
+                            <div
+                                class="progress-fill"
+                                id="completion-progress"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- TASK SECTION -->
+
+            <section class="tasks-section">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h2 id="task-section-title">
+                            All Tasks
+                        </h2>
+
+                        <p id="task-section-subtitle">
+                            Your tasks for today
+                        </p>
+
+                    </div>
+
+
+                    <select id="sort-select">
+
+                        <option value="newest">
+                            Newest First
+                        </option>
+
+                        <option value="oldest">
+                            Oldest First
+                        </option>
+
+                        <option value="priority">
+                            Priority
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- TASK LIST -->
+
+                <div id="task-list">
+
+                    <!-- Tasks will be added here using JavaScript -->
+
+                    <div
+                        class="empty-state"
+                        id="empty-state"
+                    >
+
+                        <div class="empty-icon">
+                            📝
+                        </div>
+
+                        <h3>
+                            No tasks yet
+                        </h3>
+
+                        <p>
+                            Add your first task and start
+                            organizing your day.
+                        </p>
+
+                        <button
+                            class="empty-add-btn"
+                            id="empty-add-btn"
+                        >
+                            + Add Your First Task
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- =========================
+         ADD / EDIT TASK MODAL
+    ========================== -->
+
+    <div
+        class="modal-overlay"
+        id="modal-overlay"
+    >
+
+        <div class="task-modal">
+
+            <!-- MODAL HEADER -->
+
+            <div class="modal-header">
+
+                <div>
+
+                    <h2 id="modal-title">
+                        Add New Task
+                    </h2>
+
+                    <p>
+                        Add details about your task.
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="close-modal"
+                    class="close-btn"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <!-- TASK FORM -->
+
+            <form id="task-form">
+
+                <!-- TITLE -->
+
+                <div class="form-group">
+
+                    <label for="task-title">
+                        Task Title *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="task-title"
+                        placeholder="Enter task title"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+
+                <div class="form-group">
+
+                    <label for="task-description">
+                        Description
+                    </label>
+
+                    <textarea
+                        id="task-description"
+                        placeholder="Add a description..."
+                        rows="3"
+                    ></textarea>
+
+                </div>
+
+
+                <!-- DATE + TIME -->
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="task-date">
+                            📅 Due Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="task-date"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="task-time">
+                            ⏰ Time
+                        </label>
+
+                        <input
+                            type="time"
+                            id="task-time"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- PRIORITY + CATEGORY -->
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="task-priority">
+                            Priority
+                        </label>
+
+                        <select id="task-priority">
+
+                            <option value="low">
+                                🟢 Low
+                            </option>
+
+                            <option
+                                value="medium"
+                                selected
+                            >
+                                🟡 Medium
+                            </option>
+
+                            <option value="high">
+                                🔴 High
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="task-category">
+                            Category
+                        </label>
+
+                        <select id="task-category">
+
+                            <option value="study">
+                                📚 Study
+                            </option>
+
+                            <option value="work">
+                                💼 Work
+                            </option>
+
+                            <option value="personal">
+                                🏠 Personal
+                            </option>
+
+                            <option value="shopping">
+                                🛒 Shopping
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FORM BUTTONS -->
+
+                <div class="form-buttons">
+
+                    <button
+                        type="button"
+                        id="cancel-btn"
+                        class="cancel-btn"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="save-btn"
+                    >
+                        Save Task
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
